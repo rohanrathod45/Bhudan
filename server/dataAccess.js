@@ -195,6 +195,10 @@ async function seed(overrides = {}) {
       console.log(`[data] loaded ${s.habitations.length} habitations, ${s.safeSites.length} safe sites into MongoDB`);
     }
   } else {
+    const pushMemory = (key, data) => {
+      const created = { ...data, id: nextId(), createdAt: new Date(), updatedAt: new Date() };
+      memory[key].push(created);
+    };
     if (memory.users.length === 0) {
       seq = 1;
       for (const u of s.users) {
@@ -203,12 +207,13 @@ async function seed(overrides = {}) {
           doc.passwordHash = bcrypt.hashSync(doc.password, 10);
         }
         delete doc.password;
-        await users.create(doc);
+        pushMemory('users', doc);
       }
     }
     if (memory.habitations.length === 0 && s.habitations) {
-      for (const h of s.habitations) await habitations.create(h);
-      for (const st of s.safeSites) await safeSites.create(st);
+      for (const h of s.habitations) pushMemory('habitations', h);
+      for (const st of s.safeSites) pushMemory('safeSites', st);
+      console.log(`[data] loaded ${s.habitations.length} habitations, ${s.safeSites.length} safe sites into memory store`);
     }
   }
 }

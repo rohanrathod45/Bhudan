@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { userApi, dataApi, analysisApi } from '../../services/api';
 import { Card, Badge, Spinner } from '../../components/ui';
+import DbStatusCard from '../../components/ui/DbStatusCard';
 
 const ROLES = ['viewer', 'field_officer', 'analyst', 'disaster_authority', 'admin'];
 
@@ -12,11 +13,12 @@ export default function Admin() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    userApi.list().then((r) => setUsers(r.data)).catch(() => []);
-    analysisApi.meta().then(() => {}).catch(() => {});
-    dataApi.habitations({}).then((r) => setStats({ habitations: r.count })).catch(() => setStats({ habitations: 0 }));
-    dataApi.sites({}).then((r) => setStats((s) => ({ ...s, sites: r.count }))).catch(() => {});
-    setLoading(false);
+    Promise.all([
+      userApi.list().then((r) => setUsers(r.data || [])).catch(() => setUsers([])),
+      analysisApi.meta().then(() => {}).catch(() => {}),
+      dataApi.habitations({}).then((r) => setStats((s) => ({ ...s, habitations: r.count }))).catch(() => setStats((s) => ({ ...s, habitations: 0 }))),
+      dataApi.sites({}).then((r) => setStats((s) => ({ ...s, sites: r.count }))).catch(() => {}),
+    ]).finally(() => setLoading(false));
   }, []);
 
   const activeUsers = users.filter((u) => u.active !== false).length;
@@ -44,6 +46,8 @@ export default function Admin() {
         <Stat label="Habitations" value={stats?.habitations || 0} color="text-risk-orange" />
         <Stat label="Safe sites" value={stats?.sites || 0} color="text-sky-500" />
       </div>
+
+      <DbStatusCard />
 
       {loading ? <Spinner /> : (
         <Card title="Users">

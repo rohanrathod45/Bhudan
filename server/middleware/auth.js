@@ -55,4 +55,32 @@ function authorize(...roles) {
   };
 }
 
-module.exports = { protect, authorize };
+/**
+ * Strict JWT authentication for sensitive administrative endpoints (no guest fallback).
+ */
+async function requireStrictAuth(req, res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!token) {
+    return res.status(401).json({ success: false, message: 'Authentication token required.' });
+  }
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    let user = await userStore.findById(decoded.sub);
+    if (!user && decoded.email) {
+      user = await userStore.findByField('email', decoded.email);
+    }
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Session user no longer exists. Please sign in again.' });
+    }
+    if (user.active === false) {
+      return res.status(403).json({ success: false, message: 'Account disabled.' });
+    }
+    req.user = { id: user.id, name: user.name, email: user.email, role: user.role };
+    return next();
+  } catch (err) {
+    return res.status(401).json({ success: false, message: 'Invalid or expired authentication token.' });
+  }
+}
+
+module.exports = { protect, authorize, requireStrictAuth };

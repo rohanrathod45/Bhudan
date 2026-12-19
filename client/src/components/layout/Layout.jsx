@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useDbStatus } from '../ui/DbStatusCard';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: '📊', end: true },
@@ -11,6 +12,7 @@ const NAV = [
   { to: '/capacity', label: 'Carrying Capacity', icon: '⚖️' },
   { to: '/relocation', label: 'Relocation', icon: '🚌' },
   { to: '/reports', label: 'Reports', icon: '📄' },
+  { to: '/settings', label: 'Settings & DB', icon: '⚙️' },
 ];
 
 const ADMIN_NAV = [{ to: '/admin', label: 'Admin · Users', icon: '👥' }];
@@ -19,6 +21,7 @@ export default function Layout() {
   const { user, role, logout, can } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const { status: dbStatus, error: dbError, loading: dbLoading } = useDbStatus({ autoLoad: true });
 
   const handleLogout = () => {
     logout();
@@ -113,7 +116,40 @@ export default function Layout() {
           </div>
           <div className="flex items-center gap-4 text-sm text-slate-500">
             <span className="hidden md:inline">SIH 2026 · Decision Support</span>
-            <span className="h-2 w-2 rounded-full bg-emerald-500" title="online" />
+            <Link
+              to="/settings"
+              title={dbError ? `API Error: ${dbError}` : dbStatus?.connected ? `MongoDB Connected (${dbStatus.host})` : 'In-Memory Fallback — click to inspect DB settings'}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition ${
+                dbError
+                  ? 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
+                  : dbStatus?.connected
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                  : dbStatus
+                  ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
+                  : 'bg-slate-100 text-slate-600 border-slate-200'
+              }`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  dbError
+                    ? 'bg-red-500'
+                    : dbStatus?.connected
+                    ? 'bg-emerald-500'
+                    : dbStatus
+                    ? 'bg-amber-500'
+                    : 'bg-slate-400 animate-pulse'
+                }`}
+              />
+              <span>
+                {dbLoading && !dbStatus
+                  ? 'Checking DB…'
+                  : dbError
+                  ? 'DB Unreachable'
+                  : dbStatus?.connected
+                  ? 'DB Connected'
+                  : 'In-Memory DB'}
+              </span>
+            </Link>
           </div>
         </header>
 

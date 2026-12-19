@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import DbStatusCard from '../../components/ui/DbStatusCard';
 
 export default function Login() {
   const { login, isAuthenticated } = useAuth();
@@ -191,6 +192,10 @@ export default function Login() {
             <Link to="/register" className="text-brand-600 font-semibold hover:underline">
               Create an account
             </Link>
+          </div>
+
+          <div className="mt-4">
+            <DbStatusCard compact />
           </div>
         </div>
 

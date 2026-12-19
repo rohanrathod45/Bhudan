@@ -13,6 +13,7 @@ import CarryingCapacity from './pages/safesites/CarryingCapacity';
 import Relocation from './pages/relocation/Relocation';
 import Reports from './pages/reports/Reports';
 import Admin from './pages/admin/Admin';
+import Settings from './pages/settings/Settings';
 
 function Protected({ children }) {
   const { isAuthenticated } = useAuth();
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="relocation" element={<Relocation />} />
         <Route path="reports" element={<Reports />} />
         <Route path="admin" element={<Admin />} />
+        <Route path="settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

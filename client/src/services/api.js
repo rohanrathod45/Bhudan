@@ -1,6 +1,13 @@
 import axios from 'axios';
 
-let rawApiUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+let rawApiUrl = (import.meta.env.VITE_API_URL || '')
+  .trim()
+  .replace(/^["']|["']$/g, '')
+  .replace(/\/+$/, '');
+// Ensure external hostnames include a protocol so Axios doesn't treat them as relative Vercel paths
+if (rawApiUrl && !rawApiUrl.startsWith('/') && !/^https?:\/\//i.test(rawApiUrl)) {
+  rawApiUrl = `https://${rawApiUrl}`;
+}
 // Strip trailing /api if user configured VITE_API_URL with it, preventing double /api/api/... paths
 if (rawApiUrl.endsWith('/api')) {
   rawApiUrl = rawApiUrl.slice(0, -4);
@@ -44,7 +51,7 @@ api.interceptors.response.use(
   },
   (err) => {
     // 405 Method Not Allowed occurs when a POST/PUT/DELETE hits Vercel's static router without a backend
-    if (err.response && (err.response.status === 405 || (err.response.status === 404 && typeof err.response.data === 'string' && err.response.data.includes('<html')))) {
+    if (err.response && (err.response.status === 405 || (err.response.status === 404 && typeof err.response.data === 'string' && err.response.data.toLowerCase().includes('<html')))) {
       const deployErr = new Error(
         'Backend server could not be reached (405). Please set VITE_API_URL in your Vercel Project Settings to your deployed backend URL (e.g. on Render).'
       );
@@ -60,8 +67,19 @@ api.interceptors.response.use(
 );
 
 export const healthApi = {
-  check: () => api.get('/health').then((r) => r.data),
+  check: () => api.get('/api/health').then((r) => r.data),
 };
+
+export const dbApi = {
+  status: () => api.get('/api/db/status').then((r) => r.data),
+  check: () => api.post('/api/db/check').then((r) => r.data),
+  testUri: (uri) => api.post('/api/db/test-uri', { uri }).then((r) => r.data),
+  connect: (uri, persistToEnv = true) => api.post('/api/db/connect', { uri, persistToEnv }).then((r) => r.data),
+};
+
+export function getConfiguredApiBase() {
+  return API_BASE;
+}
 
 export const authApi = {
   status: () => api.get('/api/auth/status').then((r) => r.data),

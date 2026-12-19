@@ -60,11 +60,14 @@ export default function CarryingCapacity() {
             <StatCard label="Capacity gap" value={d.capacityGap?.toLocaleString() || 0} icon="⚠️" color={d.capacityGap > 0 ? 'text-risk-red' : 'text-emerald-600'} />
           </div>
 
-          <Card title="Capacity sufficiency" subtitle={`Status: ${(
-            <Badge tone={d.capacityGap > 0 ? 'red' : 'green'}>
-              {d.status === 'insufficient' ? 'Insufficient — relocation not fully feasible' : 'Sufficient'}
-            </Badge>
-          )}`}>
+          <Card
+            title="Capacity sufficiency"
+            right={(
+              <Badge tone={d.capacityGap > 0 ? 'red' : 'green'}>
+                {d.status === 'insufficient' ? 'Insufficient — relocation not fully feasible' : 'Sufficient'}
+              </Badge>
+            )}
+          >
             <div className="grid md:grid-cols-2 gap-6 items-center">
               <div className="h-56">
                 <DonutChart

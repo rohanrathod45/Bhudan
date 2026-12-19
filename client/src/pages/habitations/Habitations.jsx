@@ -27,8 +27,11 @@ export default function Habitations() {
     const params = {};
     if (district && district !== 'All') params.district = district;
     if (hazard && hazard !== 'All') params.hazard = hazard;
-    dataApi.habitations(params).then((res) => setRows(res.data)).catch(() => setRows([]));
-    setLoading(false);
+    dataApi
+      .habitations(params)
+      .then((res) => setRows(res.data || []))
+      .catch(() => setRows([]))
+      .finally(() => setLoading(false));
   };
   useEffect(() => { load(); }, [district, hazard]);
 
